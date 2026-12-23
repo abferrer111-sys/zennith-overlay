@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Zennith Esports – iRacing Overlay</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&display=swap');
+:root{--bg:rgba(8,9,8,.88);--bg2:rgba(20,22,18,.92);--lime:#C6F000;--green:#2BFF4F;--txt:#F2F5EA;--mut:#8A917C;--red:#FF3B3B;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;background:transparent;overflow:hidden;font-family:'Rajdhani',sans-serif;color:var(--txt)}
+body.demo{background:#1b1f1a url('') }
+.panel{position:absolute;background:var(--bg);border-left:3px solid var(--lime);clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%);backdrop-filter:blur(6px)}
+.hd{font-family:Orbitron;font-weight:800;font-size:13px;letter-spacing:3px;color:var(--lime);padding:8px 14px;border-bottom:1px solid rgba(198,240,0,.25);display:flex;justify-content:space-between;align-items:center}
+.hd b{color:var(--green);font-size:11px;letter-spacing:2px}
+/* standings */
+#tower{left:30px;top:30px;width:400px}
+.row{display:grid;grid-template-columns:38px 46px 1fr 78px;align-items:center;height:34px;padding:0 10px;font-size:20px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05)}
+.row .pos{font-family:Orbitron;font-size:15px;color:var(--mut)}
+.row .num{font-size:15px;background:#222;border-radius:3px;text-align:center;padding:1px 0;color:var(--lime)}
+.row .nm{padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .gap{text-align:right;font-size:18px;color:var(--mut)}
+.row.me{background:linear-gradient(90deg,rgba(198,240,0,.28),rgba(198,240,0,.05));}
+.row.me .pos,.row.me .gap{color:var(--lime)}
+.row.zen .nm::after{content:" ◆";color:var(--green);font-size:12px}
+/* session */
+#sess{left:1550px;top:30px;width:340px}
+.srow{display:flex;justify-content:space-between;padding:8px 16px;font-size:20px}
+.srow span:first-child{color:var(--mut);font-size:15px;letter-spacing:2px;align-self:center}
+.srow span:last-child{font-family:Orbitron;font-size:20px}
+/* bottom dash */
+#dash{left:630px;top:900px;width:660px;height:150px;display:grid;grid-template-columns:150px 1fr;gap:0}
+#gearbox{display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid rgba(198,240,0,.2)}
+#gear{font-family:Orbitron;font-weight:800;font-size:72px;line-height:1;color:var(--txt)}
+#kmh{font-size:26px;font-weight:700;color:var(--lime)}#kmh small{font-size:13px;color:var(--mut)}
+#mid{padding:14px 18px;display:flex;flex-direction:column;justify-content:space-between}
+#rpmbar{height:18px;background:#1a1d17;border-radius:2px;overflow:hidden;position:relative}
+#rpmfill{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--lime) 70%,var(--red));transition:width .08s linear}
+#pedals{display:flex;gap:10px;height:56px;align-items:flex-end}
+.ped{flex:1;height:100%;background:#1a1d17;position:relative;border-radius:2px;overflow:hidden}
+.ped i{position:absolute;bottom:0;left:0;right:0;height:0}
+.ped em{position:absolute;top:4px;left:8px;font-style:normal;font-size:12px;letter-spacing:2px;color:#fff9;z-index:2}
+#thr i{background:var(--green)}#brk i{background:var(--red)}
+#logo{font-family:Orbitron;font-weight:800;letter-spacing:4px;font-size:15px;color:var(--lime);text-align:center}
+#logo span{color:var(--txt)}
+#side{padding:12px 16px;height:calc(100% - 38px);display:flex;flex-direction:column;justify-content:space-around}
+.kv{display:flex;justify-content:space-between;font-size:18px}.kv span:first-child{color:var(--mut);font-size:13px;letter-spacing:2px;align-self:center}.kv span:last-child{font-family:Orbitron;font-size:17px}
+.pos-good{color:var(--green)}.pos-bad{color:var(--red)}
+/* fuel */
+#fuel{left:30px;top:930px;width:260px}
+#rel{left:30px;top:640px;width:400px}
+.rrow{display:grid;grid-template-columns:46px 1fr 80px;align-items:center;height:32px;padding:0 10px;font-size:20px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.05)}
+.rrow .num{font-size:15px;background:#222;border-radius:3px;text-align:center;color:var(--lime)}
+.rrow .nm{padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .g{text-align:right;font-size:18px}.rrow.ahead .g{color:var(--red)}.rrow.behind .g{color:var(--green)}
+.rrow.me{background:linear-gradient(90deg,rgba(198,240,0,.28),rgba(198,240,0,.05))}.rrow.me .g{color:var(--lime)}
+#laps{left:1320px;top:900px;width:290px;height:150px}
+#tag{position:absolute;left:1700px;top:1050px;font-family:Orbitron;font-size:13px;letter-spacing:4px;color:var(--lime);text-shadow:0 0 12px rgba(198,240,0,.5)}
+#status{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:13px;letter-spacing:3px;color:var(--mut)}
+body.edit .panel{outline:2px dashed var(--lime);cursor:move}
+body.edit .panel::before{content:attr(data-name);position:absolute;top:-18px;left:0;font:700 12px Orbitron;color:var(--lime);letter-spacing:2px}
+body.edit .panel{overflow:visible}
+body.edit #editbar{display:block}
+#editbar{display:none;position:absolute;left:50%;top:50px;transform:translateX(-50%);background:#000c;border:1px solid var(--lime);padding:8px 18px;font-size:16px;letter-spacing:2px;color:var(--lime);z-index:99}
+</style></head><body>
+<div id="editbar">MODO EDICIÓN · arrastra los widgets · Ctrl+Shift+E para guardar · Ctrl+Shift+R restablecer</div>
+<div id="status">CONECTANDO…</div>
+<div class="panel" id="tower" data-name="CLASIFICACIÓN"><div class="hd">CLASIFICACIÓN<b id="cls">GT4</b></div><div id="rows"></div></div>
+<div class="panel" id="sess" data-name="SESIÓN"><div class="hd">ZENNITH ESPORTS<b id="trk">—</b></div>
+  <div class="srow"><span>VUELTA</span><span id="lap">-</span></div>
+  <div class="srow"><span>TIEMPO</span><span id="rem">-</span></div>
+  <div class="srow"><span>POS</span><span id="mypos">-</span></div>
+</div>
+<div class="panel" id="fuel" data-name="COMBUSTIBLE"><div class="hd">COMBUSTIBLE</div>
+  <div class="srow"><span>NIVEL</span><span id="fl">-</span></div>
+  <div class="srow"><span>VUELTAS</span><span id="fll">-</span></div>
+</div>
+<div class="panel" id="dash" data-name="PANEL PILOTO">
+  <div id="gearbox"><div id="gear">N</div><div id="kmh"><span id="spd">0</span> <small>KM/H</small></div></div>
+  <div id="mid">
+    <div id="logo">ZENNITH <span>ESPORTS</span> · #KRYPTONITE</div>
+    <div id="rpmbar"><div id="rpmfill"></div></div>
+    <div id="pedals"><div class="ped" id="brk"><em>FRENO</em><i></i></div><div class="ped" id="thr"><em>ACEL</em><i></i></div></div>
+  </div>
+</div>
+<div class="panel" id="rel" data-name="RELATIVE"><div class="hd">RELATIVE</div><div id="relrows"></div></div>
+<div class="panel" id="laps" data-name="VUELTAS">
+  <div class="hd">VUELTAS</div>
+  <div id="side">
+    <div class="kv"><span>ÚLTIMA</span><span id="last">-</span></div>
+    <div class="kv"><span>MEJOR</span><span id="best" class="pos-good">-</span></div>
+    <div class="kv"><span>DELTA</span><span id="delta">-</span></div>
+  </div>
+</div>
+<div id="tag">#KRYPTONITE</div>
+<script>
+/* ===== Config (override en URL: ?ws=ws://localhost:8182&demo=1&team=zennith) ===== */
+const q=new URLSearchParams(location.search);
+const WS_URL=q.get('ws')||'ws://localhost:8182';
+const TEAM_TAG=(q.get('team')||'zennith').toLowerCase();   // pilotos con este texto en el nombre llevan el rombo verde
+const DEMO=q.get('demo')==='1';
+const $=id=>document.getElementById(id);
+const fmtT=s=>{if(!s||s<=0)return'-';const m=Math.floor(s/60);return m+':'+(s%60).toFixed(3).padStart(6,'0')};
+const fmtR=s=>{if(s==null||s<0)return'-';const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=Math.floor(s%60);return(h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+const fmtG=g=>g==null?'':(g===0?'—':'+'+g.toFixed(1));
+function render(d){
+  $('status').style.display='none';
+  const p=d.player||{},s=d.session||{};
+  $('gear').textContent=p.gear<0?'R':p.gear===0?'N':p.gear;
+  $('spd').textContent=Math.round(p.speed||0);
+  $('rpmfill').style.width=Math.min(100,(p.rpm/(p.maxRpm||8000))*100)+'%';
+  $('thr').querySelector('i').style.height=(p.throttle||0)*100+'%';
+  $('brk').querySelector('i').style.height=(p.brake||0)*100+'%';
+  $('last').textContent=fmtT(p.lastLap);$('best').textContent=fmtT(p.bestLap);
+  const dl=p.delta;$('delta').textContent=dl==null?'-':(dl>0?'+':'')+dl.toFixed(2);
+  $('delta').className=dl==null?'':dl<=0?'pos-good':'pos-bad';
+  $('lap').textContent=s.totalLaps>0?`${s.lap}/${s.totalLaps}`:s.lap;
+  $('rem').textContent=fmtR(s.timeRemain);$('trk').textContent=s.track||'—';
+  $('mypos').textContent='P'+(p.position||'-');
+  $('fl').textContent=p.fuel!=null?p.fuel.toFixed(1)+' L':'-';
+  $('fll').textContent=p.fuelLaps!=null?p.fuelLaps.toFixed(1):'-';
+  $('cls').textContent=s.carClass||'';
+  const rl=d.relative||[];const mr=rl.findIndex(r=>r.isPlayer);
+  $('relrows').innerHTML=rl.map((r,i)=>{const c=r.isPlayer?'me':i<mr?'ahead':'behind';const g=r.isPlayer?'':(r.rel>0?'+':'')+r.rel.toFixed(1);
+    return`<div class="rrow ${c}"><span class="num">${r.num}</span><span class="nm">${r.name}</span><span class="g">${g}</span></div>`}).join('');
+  // tower: top 3 + entorno del jugador (11 filas)
+  const st=d.standings||[];const me=st.findIndex(r=>r.isPlayer);
+  let idx=[...st.keys()];
+  if(st.length>11){const a=Math.max(3,Math.min(me-3,st.length-8));idx=[0,1,2,...Array.from({length:8},(_,i)=>a+i)]}
+  $('rows').innerHTML=idx.map(i=>{const r=st[i];if(!r)return'';
+    const z=r.name.toLowerCase().includes(TEAM_TAG)?' zen':'';
+    return`<div class="row${r.isPlayer?' me':''}${z}"><span class="pos">${r.pos}</span><span class="num">${r.num}</span><span class="nm">${r.name}</span><span class="gap">${fmtG(r.gap)}</span></div>`}).join('');
+}
+/* ===== Demo ===== */
+function demo(){document.body.classList.add('demo');
+  const names=['A. Moreno','J. Ruiz Zennith','L. Vidal','M. Soto','P. Gil','Adrián Ferrer','C. Prieto','D. Marín','R. Ortega','S. Cano','T. Lara','V. Roca','H. Díaz','N. Pons'];
+  let t=0;setInterval(()=>{t+=.1;
+    const sp=120+90*Math.sin(t/2);const th=Math.max(0,Math.sin(t/2+.4)),br=Math.max(0,-Math.sin(t/2+.4)*.9);
+    render({session:{lap:7,totalLaps:0,timeRemain:1800-t,track:'Road Atlanta',carClass:'GT4'},
+      player:{position:6,speed:sp,gear:Math.max(1,Math.min(6,Math.round(sp/35))),rpm:4200+3200*th,maxRpm:7800,throttle:th,brake:br,fuel:38.4,fuelLaps:14.2,lastLap:92.418,bestLap:91.907,delta:Math.sin(t/3)*.4},
+      relative:names.slice(2,9).map((n,i)=>({num:[33,5,21,88,9,14,2][i],name:n,rel:(3-i)*1.7+Math.sin(t+i)*.2,isPlayer:i===3})),
+      standings:names.map((n,i)=>({pos:i+1,num:[12,7,33,5,21,88,9,14,2,47,61,8,19,3][i],name:n,gap:i===0?0:i*1.8+Math.sin(t+i)*.3,isPlayer:i===5}))})},100)}
+/* ===== Live (WebSocket al relay local) ===== */
+function live(){const ws=new WebSocket(WS_URL);
+  ws.onopen=()=>$('status').textContent='ESPERANDO IRACING…';
+  ws.onmessage=e=>render(JSON.parse(e.data));
+  ws.onclose=()=>{$('status').style.display='block';$('status').textContent='RELAY DESCONECTADO';setTimeout(live,2000)}}
+/* ===== Widgets movibles ===== */
+const WIDGETS=['tower','rel','sess','fuel','dash','laps'];
+const saved=JSON.parse(localStorage.getItem('zennithLayout')||'{}');
+WIDGETS.forEach(id=>{const e=$(id);const p=saved[id];if(p){e.style.left=p.x+'px';e.style.top=p.y+'px'}
+  e.addEventListener('mousedown',ev=>{if(!document.body.classList.contains('edit'))return;
+    const ox=ev.clientX-e.offsetLeft*0,sx=ev.clientX,sy=ev.clientY,l=e.offsetLeft,t=e.offsetTop,z=window.__zoom||1;
+    const mv=m=>{e.style.left=Math.round(l+(m.clientX-sx)/z)+'px';e.style.top=Math.round(t+(m.clientY-sy)/z)+'px'};
+    const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);saveLayout()};
+    addEventListener('mousemove',mv);addEventListener('mouseup',up);ev.preventDefault()})});
+function saveLayout(){const o={};WIDGETS.forEach(id=>{const e=$(id);o[id]={x:e.offsetLeft,y:e.offsetTop}});localStorage.setItem('zennithLayout',JSON.stringify(o))}
+if(window.zennith){window.zennith.onEdit(on=>{document.body.classList.toggle('edit',on);if(!on)saveLayout()});
+  window.zennith.onReset(()=>{localStorage.removeItem('zennithLayout');location.reload()});
+  window.zennith.onZoom(z=>window.__zoom=z)}
+else{ // en navegador normal: pulsa E para editar
+  addEventListener('keydown',e=>{if(e.key==='e'){document.body.classList.toggle('edit');saveLayout()}})}
+DEMO?demo():live();
+</script></body></html>

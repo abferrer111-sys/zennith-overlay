@@ -1,0 +1,23 @@
+{
+  "name": "zennith-overlay",
+  "version": "1.0.0",
+  "description": "Overlay iRacing de Zennith Esports",
+  "author": "Zennith Esports",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": { "irsdk-node": "*", "ws": "*" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": {
+    "appId": "com.zennith.iracingoverlay",
+    "productName": "Zennith Overlay",
+    "files": ["main.js", "preload.js", "relay.js", "overlay.html", "package.json"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false, "runAfterFinish": true, "createDesktopShortcut": true },
+    "asarUnpack": ["**/*.node"],
+    "npmRebuild": true
+  }
+}

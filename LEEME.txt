@@ -1,0 +1,11 @@
+ZENNITH ESPORTS – OVERLAY IRACING
+
+INSTALAR (usuarios): descarga "Zennith Overlay Setup.exe", doble clic. Se abre solo y crea acceso directo.
+ - iRacing en ventana sin bordes (borderless), no pantalla completa exclusiva.
+ - Con iRacing en pista el overlay se llena de datos.
+Atajos: Ctrl+Shift+Z mostrar/ocultar · Ctrl+Shift+E modo edición (arrastra widgets, otra vez para guardar) · Ctrl+Shift+R restablecer · Ctrl+Shift+Q cerrar.
+
+CREAR EL INSTALADOR (administrador): sube esta carpeta a un repositorio de GitHub -> pestaña Actions ->
+"Build instalador Windows" -> Run workflow -> al terminar, descarga el .exe en "Artifacts".
+
+DESARROLLO: npm install · npm run demo (sin iRacing) · npm start (con iRacing).

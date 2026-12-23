@@ -1,0 +1,24 @@
+name: Build instalador Windows
+on:
+  workflow_dispatch:        # botón manual "Run workflow"
+  push:
+    tags: ['v*']            # o al crear una versión, p. ej. v1.0.0
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install
+      - run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zennith-Overlay-Instalador
+          path: dist/*.exe
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with: { files: dist/*.exe }
